@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<body style="margin:0; background:#e8e3dc;">
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+let width, height;
+
+function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+}
+resize();
+window.onresize = resize;
+
+// Cantidad de partes del pez
+const N = 30;
+const elems = [];
+
+for (let i = 0; i < N; i++) {
+    elems.push({
+        x: width / 2,
+        y: height / 2,
+        angle: 0,
+        type: null
+    });
+}
+
+// Asignar tipos a algunos segmentos
+for (let i = 1; i < N; i++) {
+    if (i === 1) elems[i].type = "cabeza";
+    else if (i === 8 || i === 14) elems[i].type = "aleta";
+    else elems[i].type = "espina";
+}
+
+let t = 0;
+
+function drawPart(e) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.rotate(e.angle);
+
+    if (e.type === "cabeza") {
+        ctx.fillStyle = "black";
+        ctx.beginPath();
+        ctx.ellipse(0,0,15,10,0,0,Math.PI*2);
+        ctx.fill();
+    }
+    else if (e.type === "espina") {
+        ctx.strokeStyle = "rgba(0,0,0,0.4)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.lineTo(-15,0);
+        ctx.stroke();
+    }
+    else if (e.type === "aleta") {
+        ctx.strokeStyle = "rgba(0,0,0,0.4)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.lineTo(0,-20);
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+function animate() {
+    ctx.clearRect(0,0,width,height);
+    t += 0.05;
+
+    const cx = width / 2;
+    const cy = height / 2;
+    const r = Math.min(width, height)/3;
+
+    const mx = cx + Math.cos(t) * r;
+    const my = cy + Math.sin(t) * r;
+
+    elems[0].x = mx;
+    elems[0].y = my;
+
+    for (let i = 1; i < N; i++) {
+        const prev = elems[i - 1];
+        const e = elems[i];
+
+        const dx = prev.x - e.x;
+        const dy = prev.y - e.y;
+        const d = Math.hypot(dx, dy);
+
+        const dist = 20;
+        if (d > dist) {
+            e.x += (dx / d) * 4;
+            e.y += (dy / d) * 4;
+        }
+
+        e.angle = Math.atan2(dy, dx);
+    }
+
+    for (let e of elems) drawPart(e);
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
